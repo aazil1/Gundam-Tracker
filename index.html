@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gunpla Build Tracker // Personal Mobile Suit Registry</title>
+
+<!-- Fonts: Orbitron for HUD display type, Rajdhani for technical nav/labels, Inter for body copy, Share Tech Mono for data readouts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="main.css">
+</head>
+<body>
+
+<!-- ============ BACKGROUND FX LAYER ============ -->
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="nav-brand">
+      <span class="brand-mark">⌬</span>
+      <span class="brand-text">GUNPLA<span class="brand-accent">.REGISTRY</span></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="nav-link active" data-nav>Home</a></li>
+      <li><a href="#add-gundam" class="nav-link" data-nav>Add Gundam</a></li>
+      <li><a href="#build-list" class="nav-link" data-nav>Build List</a></li>
+      <li><a href="#about" class="nav-link" data-nav>About</a></li>
+    </ul>
+
+    <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ HOME / HERO ============ -->
+<section id="home" class="hero">
+  <div class="hero-radar" aria-hidden="true">
+    <div class="radar-ring r1"></div>
+    <div class="radar-ring r2"></div>
+    <div class="radar-ring r3"></div>
+    <div class="radar-sweep"></div>
+  </div>
+
+  <div class="hero-content fade-in">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>UNIT REGISTRY // ONLINE</p>
+    <h1 class="hero-title">MY GUNPLA<br><span class="hero-title-accent">BUILD TRACKER</span></h1>
+    <p class="hero-subtitle">Track every Gundam kit you've built, are building, or plan to build.</p>
+    <button class="btn btn-primary btn-ripple" id="startBuildingBtn">
+      <span>Start Building</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="hero-stats fade-in">
+    <div class="hero-stat">
+      <span class="hero-stat-num" id="statTotal">0</span>
+      <span class="hero-stat-label">In Collection</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num" id="statBuilding">0</span>
+      <span class="hero-stat-label">Building</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num" id="statBuilt">0</span>
+      <span class="hero-stat-label">Completed</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADD GUNDAM ============ -->
+<section id="add-gundam" class="section">
+  <div class="section-inner">
+    <p class="section-eyebrow">01 // ARCHIVE</p>
+    <h2 class="section-title">Add Gundam</h2>
+    <p class="section-desc">Search the mobile suit archive and deploy kits to your build list.</p>
+
+    <div class="controls-panel glass fade-in">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by name — RX-78-2, Strike Freedom, Barbatos, Unicorn…" autocomplete="off">
+      </div>
+
+      <div class="filters-row">
+        <div class="filter-group">
+          <label for="gradeFilter" class="filter-label">Grade</label>
+          <select id="gradeFilter" class="filter-select">
+            <option value="All">All Grades</option>
+            <option value="HG">High Grade</option>
+            <option value="RG">Real Grade</option>
+            <option value="MG">Master Grade</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="seriesFilter" class="filter-label">Series</label>
+          <select id="seriesFilter" class="filter-select">
+            <option value="All">All Series</option>
+            <!-- populated dynamically from data -->
+          </select>
+        </div>
+
+        <div class="filter-group filter-count">
+          <span class="filter-label">Results</span>
+          <span class="result-count" id="resultCount">0 units</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kit-grid" id="kitGrid"><!-- kit cards injected here --></div>
+    <p class="empty-state" id="kitEmptyState" hidden>No units match that search. Adjust your filters, pilot.</p>
+  </div>
+</section>
+
+<!-- ============ BUILD LIST ============ -->
+<section id="build-list" class="section section-alt">
+  <div class="section-inner">
+    <p class="section-eyebrow">02 // HANGAR BAY</p>
+    <h2 class="section-title">Build List</h2>
+    <p class="section-desc">Every kit you've deployed to your personal hangar.</p>
+
+    <div class="build-grid" id="buildGrid"><!-- build list cards injected here --></div>
+    <p class="empty-state" id="buildEmptyState" hidden>No Gundam kits added yet.</p>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about" class="section">
+  <div class="section-inner about-inner">
+    <p class="section-eyebrow">03 // DOSSIER</p>
+    <h2 class="section-title">About This Registry</h2>
+    <div class="about-grid">
+      <div class="about-card glass fade-in">
+        <span class="about-icon">⌬</span>
+        <h3>Built for Gunpla Pilots</h3>
+        <p>A lightweight, local-first tracker for your Gunpla collection — no accounts, no server, just your build list saved right in your browser.</p>
+      </div>
+      <div class="about-card glass fade-in">
+        <span class="about-icon">⛭</span>
+        <h3>Expandable by Design</h3>
+        <p>Currently tracks High Grade, Real Grade, and Master Grade kits. The system is built to scale to PG, SD, RE/100, FM, and beyond.</p>
+      </div>
+      <div class="about-card glass fade-in">
+        <span class="about-icon">☍</span>
+        <h3>Status at a Glance</h3>
+        <p>Mark every kit Pending, Building, or Built. Your progress persists across sessions via local storage — no sign-in required.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>GUNPLA.REGISTRY — Independent build tracker. Not affiliated with Bandai or Sunrise.</p>
+</footer>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal glass" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <button class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+
+    <div class="modal-body">
+      <div class="modal-image-wrap">
+        <div class="modal-image" id="modalImage"></div>
+        <span class="modal-grade-badge" id="modalGradeBadge"></span>
+      </div>
+
+      <div class="modal-info">
+        <p class="modal-series" id="modalSeries"></p>
+        <h3 class="modal-name" id="modalName"></h3>
+
+        <div class="modal-status-current">
+          <span class="filter-label">Current Status</span>
+          <span class="status-badge" id="modalCurrentStatus"></span>
+        </div>
+
+        <div class="modal-status-actions">
+          <span class="filter-label">Update Status</span>
+          <div class="status-btn-row">
+            <button class="status-btn status-pending" data-status="Pending" id="btnPending">🟡 Pending</button>
+            <button class="status-btn status-building" data-status="Building" id="btnBuilding">🔵 Building</button>
+            <button class="status-btn status-built" data-status="Built" id="btnBuilt">🟢 Built</button>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" id="modalRemoveBtn">🗑 Remove From Build List</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
